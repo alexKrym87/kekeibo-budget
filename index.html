@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b2b">
+<title>Kakeibo Budget</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#0d1726;color:#f4f6fa;font-family:Arial,sans-serif}
+header{padding:15px 0;color:#e5b95c;font-size:25px;font-weight:bold}
+.card{background:#192a40;padding:18px;border-radius:17px;margin:14px 0}
+h2{font-size:17px}
+.balance{font-size:32px;font-weight:bold;color:#e5b95c}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #344760;background:#0d1929;color:white;font-size:16px}
+button{background:#e5b95c;color:#172235;font-weight:bold;border:0}
+.item{padding:12px 0;border-bottom:1px solid #344760;display:flex;justify-content:space-between}
+.green{color:#62c49b}.red{color:#f07878}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{width:auto;flex:1;font-size:12px;padding:10px}
+section{display:none}section.active{display:block}
+small{color:#9eacc0}
+</style>
+</head>
+<body>
+<header>◈ Kakeibo Budget</header>
+<nav>
+<button onclick="tab('home')">Обзор</button>
+<button onclick="tab('add')">Операции</button>
+<button onclick="tab('budget')">Бюджет</button>
+</nav>
+
+<section id="home" class="active">
+<div class="card">
+<small>Текущий баланс</small>
+<div class="balance" id="balance">0 ₽</div>
+</div>
+<div class="grid">
+<div class="card"><small>Доходы</small><h2 class="green" id="income">0 ₽</h2></div>
+<div class="card"><small>Расходы</small><h2 class="red" id="expense">0 ₽</h2></div>
+</div>
+<div class="card">
+<h2>Последние операции</h2>
+<div id="history">Операций пока нет</div>
+</div>
+</section>
+
+<section id="add">
+<div class="card">
+<h2>Новая операция</h2>
+<select id="type">
+<option value="expense">Расход</option>
+<option value="income">Доход</option>
+</select>
+<input id="amount" type="number" placeholder="Сумма в рублях">
+<select id="category">
+<option>Продукты</option>
+<option>Жильё</option>
+<option>Кредит</option>
+<option>Транспорт</option>
+<option>Тренировки</option>
+<option>Коммунальные услуги</option>
+<option>Накопления</option>
+<option>Прочее</option>
+</select>
+<input id="note" placeholder="Комментарий">
+<button onclick="addTransaction()">Сохранить операцию</button>
+</div>
+</section>
+
+<section id="budget">
+<div class="card">
+<h2>Мой месячный бюджет</h2>
+<div class="item"><span>Доход</span><b>90 000 ₽</b></div>
+<div class="item"><span>Накопления</span><b>18 000 ₽</b></div>
+<div class="item"><span>Кредит</span><b>9 639,89 ₽</b></div>
+<div class="item"><span>Жильё</span><b>17 000 ₽</b></div>
+<div class="item"><span>Продукты</span><b>18 000 ₽</b></div>
+<div class="item"><span>Тренировки</span><b>10 000 ₽</b></div>
+<div class="item"><span>Коммунальные услуги</span><b>6 000 ₽</b></div>
+<div class="item"><span>Транспорт</span><b>1 000 ₽</b></div>
+</div>
+</section>
+
+<script>
+let transactions=JSON.parse(localStorage.getItem('kakeibo')||'[]');
+
+function tab(id){
+document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function money(n){
+return new Intl.NumberFormat('ru-RU').format(n)+' ₽';
+}
+
+function addTransaction(){
+let amount=Number(document.getElementById('amount').value);
+if(!amount||amount<=0){alert('Введите сумму');return;}
+transactions.push({
+type:document.getElementById('type').value,
+amount:amount,
+category:document.getElementById('category').value,
+note:document.getElementById('note').value,
+date:new Date().toLocaleDateString('ru-RU')
+});
+localStorage.setItem('kakeibo',JSON.stringify(transactions));
+document.getElementById('amount').value='';
+document.getElementById('note').value='';
+render();
+tab('home');
+}
+
+function render(){
+let income=transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+let expense=transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+document.getElementById('income').textContent=money(income);
+document.getElementById('expense').textContent=money(expense);
+document.getElementById('balance').textContent=money(income-expense);
+document.getElementById('history').innerHTML=transactions.slice().reverse().map(t=>
+'<div class="item"><span>'+t.category+'<br><small>'+t.date+'</small></span><b class="'+(t.type==='income'?'green':'red')+'">'+(t.type==='income'?'+':'−')+money(t.amount)+'</b></div>'
+).join('')||'Операций пока нет';
+}
+render();
+</script>
+</body>
+</html>
