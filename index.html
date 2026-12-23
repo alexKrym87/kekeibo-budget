@@ -1,137 +1,296 @@
 
 <!DOCTYPE html>
 <html lang="ru">
-<head><link rel="manifest" href="manifest.json">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kakeibo Budget</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#101c35">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kakeibo">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101b2b">
-<title>Kakeibo Budget</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#0d1726;color:#f4f6fa;font-family:Arial,sans-serif}
-header{padding:15px 0;color:#e5b95c;font-size:25px;font-weight:bold}
-.card{background:#192a40;padding:18px;border-radius:17px;margin:14px 0}
-h2{font-size:17px}
-.balance{font-size:32px;font-weight:bold;color:#e5b95c}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:10px;border:1px solid #344760;background:#0d1929;color:white;font-size:16px}
-button{background:#e5b95c;color:#172235;font-weight:bold;border:0}
-.item{padding:12px 0;border-bottom:1px solid #344760;display:flex;justify-content:space-between}
-.green{color:#62c49b}.red{color:#f07878}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-nav button{width:auto;flex:1;font-size:12px;padding:10px}
-section{display:none}section.active{display:block}
-small{color:#9eacc0}
+body{margin:0;background:#101c35;color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+header{padding:25px 20px 15px}
+h1{color:#e5bd70;margin:0;font-size:26px}
+header p{color:#aab5c9;margin:6px 0}
+nav{display:flex;gap:6px;padding:10px;background:#172641;position:sticky;top:0;z-index:5}
+nav button{flex:1;background:#243654;color:#dce4f1;border:0;border-radius:10px;padding:13px 4px;font-size:13px}
+nav button.active{background:#d6ad61;color:#17233a;font-weight:bold}
+main{padding:16px;max-width:650px;margin:auto}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:#1b2b47;border:1px solid #30415e;border-radius:16px;padding:17px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 14px;color:#e5bd70}
+.label{display:block;color:#aab5c9;font-size:13px;margin:12px 0 6px}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #40516d;background:#101c35;color:white;font-size:16px}
+button.primary{width:100%;padding:14px;border:0;border-radius:10px;background:#d6ad61;color:#17233a;font-weight:bold;font-size:16px;margin-top:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#243654;border-radius:12px;padding:14px}
+.stat small{display:block;color:#aab5c9;margin-bottom:8px}
+.stat strong{font-size:20px;color:#e5bd70;overflow-wrap:anywhere}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #30415e}
+.item:last-child{border:0}
+.item small{display:block;color:#aab5c9;margin-top:4px}
+.income{color:#71d5a0}
+.expense{color:#ff8585}
+.delete{background:#573b46;color:white;border:0;border-radius:7px;padding:8px}
+.bar{height:8px;background:#34445f;border-radius:8px;margin-top:8px;overflow:hidden}
+.bar span{display:block;height:100%;background:#d6ad61}
+.empty{color:#aab5c9;text-align:center;padding:20px}
+footer{text-align:center;color:#71809a;padding:20px;font-size:12px}
 </style>
 </head>
 <body>
-<header>◈ Kakeibo Budget</header>
+<header>
+<h1>KAKEIBO BUDGET</h1>
+<p>Личный финансовый контроль</p>
+</header>
+
 <nav>
-<button onclick="tab('home')">Обзор</button>
-<button onclick="tab('add')">Операции</button>
-<button onclick="tab('budget')">Бюджет</button>
+<button class="active" data-tab="overview">Обзор</button>
+<button data-tab="operations">Операции</button>
+<button data-tab="budget">Бюджет</button>
 </nav>
 
-<section id="home" class="active">
+<main>
+<section class="panel active" id="overview">
 <div class="card">
-<small>Текущий баланс</small>
-<div class="balance" id="balance">0 ₽</div>
+<h2>Финансы за месяц</h2>
+<div class="stats">
+<div class="stat"><small>Доходы</small><strong id="totalIncome">0 ₽</strong></div>
+<div class="stat"><small>Расходы</small><strong id="totalExpense">0 ₽</strong></div>
+<div class="stat"><small>Остаток</small><strong id="balance">0 ₽</strong></div>
+<div class="stat"><small>Накопления</small><strong id="savings">0 ₽</strong></div>
 </div>
-<div class="grid">
-<div class="card"><small>Доходы</small><h2 class="green" id="income">0 ₽</h2></div>
-<div class="card"><small>Расходы</small><h2 class="red" id="expense">0 ₽</h2></div>
 </div>
 <div class="card">
 <h2>Последние операции</h2>
-<div id="history">Операций пока нет</div>
+<div id="recent"></div>
 </div>
 </section>
 
-<section id="add">
+<section class="panel" id="operations">
 <div class="card">
 <h2>Новая операция</h2>
+<form id="operationForm">
+<label class="label">Тип операции</label>
 <select id="type">
 <option value="expense">Расход</option>
 <option value="income">Доход</option>
 </select>
-<input id="amount" type="number" placeholder="Сумма в рублях">
+
+<label class="label">Сумма, ₽</label>
+<input id="amount" type="number" min="1" step="0.01" placeholder="Например, 1500" required>
+
+<label class="label">Категория</label>
 <select id="category">
 <option>Продукты</option>
 <option>Жильё</option>
-<option>Кредит</option>
-<option>Транспорт</option>
-<option>Тренировки</option>
 <option>Коммунальные услуги</option>
+<option>Транспорт</option>
+<option>Здоровье</option>
+<option>Тренировки</option>
+<option>Одежда</option>
+<option>Развлечения</option>
+<option>Кредиты</option>
 <option>Накопления</option>
-<option>Прочее</option>
+<option>Зарплата</option>
+<option>Дополнительный доход</option>
+<option>Другое</option>
 </select>
-<input id="note" placeholder="Комментарий">
-<button onclick="addTransaction()">Сохранить операцию</button>
+
+<label class="label">Дата</label>
+<input id="date" type="date" required>
+
+<label class="label">Комментарий</label>
+<input id="note" type="text" placeholder="Необязательно">
+
+<button class="primary" type="submit">Сохранить операцию</button>
+</form>
+</div>
+<div class="card">
+<h2>История операций</h2>
+<div id="history"></div>
 </div>
 </section>
 
-<section id="budget">
+<section class="panel" id="budget">
 <div class="card">
-<h2>Мой месячный бюджет</h2>
-<div class="item"><span>Доход</span><b>90 000 ₽</b></div>
-<div class="item"><span>Накопления</span><b>18 000 ₽</b></div>
-<div class="item"><span>Кредит</span><b>9 639,89 ₽</b></div>
-<div class="item"><span>Жильё</span><b>17 000 ₽</b></div>
-<div class="item"><span>Продукты</span><b>18 000 ₽</b></div>
-<div class="item"><span>Тренировки</span><b>10 000 ₽</b></div>
-<div class="item"><span>Коммунальные услуги</span><b>6 000 ₽</b></div>
-<div class="item"><span>Транспорт</span><b>1 000 ₽</b></div>
+<h2>Месячный бюджет</h2>
+<label class="label">Планируемый доход, ₽</label>
+<input id="incomePlan" type="number" min="0" step="0.01">
+<button class="primary" id="saveIncome" type="button">Сохранить доход</button>
+</div>
+<div class="card">
+<h2>Лимиты расходов по категориям</h2>
+<div id="limits"></div>
+<button class="primary" id="saveLimits" type="button">Сохранить лимиты</button>
 </div>
 </section>
+</main>
+
+<footer>Ваши финансовые данные хранятся на этом устройстве.</footer>
 
 <script>
-let transactions=JSON.parse(localStorage.getItem('kakeibo')||'[]');
-
-function tab(id){
-document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
-document.getElementById(id).classList.add('active');
+const KEY='kakeibo_budget_v2';
+const categories=['Продукты','Жильё','Коммунальные услуги','Транспорт','Здоровье','Тренировки','Одежда','Развлечения','Кредиты','Накопления','Другое'];
+const defaults={incomePlan:90000,limits:{'Продукты':18000,'Жильё':17000,'Коммунальные услуги':6000,'Транспорт':1000,'Тренировки':10000,'Кредиты':9639.89,'Накопления':18000}};
+let data;
+try{
+ data=JSON.parse(localStorage.getItem(KEY));
+}catch(e){data=null}
+if(!data || !Array.isArray(data.operations)){
+ data={operations:[],incomePlan:defaults.incomePlan,limits:{...defaults.limits}};
 }
-
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+}
 function money(n){
-return new Intl.NumberFormat('ru-RU').format(n)+' ₽';
+ return Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
 }
-
-function addTransaction(){
-let amount=Number(document.getElementById('amount').value);
-if(!amount||amount<=0){alert('Введите сумму');return;}
-transactions.push({
-type:document.getElementById('type').value,
-amount:amount,
-category:document.getElementById('category').value,
-note:document.getElementById('note').value,
-date:new Date().toLocaleDateString('ru-RU')
-});
-localStorage.setItem('kakeibo',JSON.stringify(transactions));
-document.getElementById('amount').value='';
-document.getElementById('note').value='';
-render();
-tab('home');
+function currentMonth(){
+ return new Date().toISOString().slice(0,7);
 }
-
-function render(){
-let income=transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
-let expense=transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
-document.getElementById('income').textContent=money(income);
-document.getElementById('expense').textContent=money(expense);
-document.getElementById('balance').textContent=money(income-expense);
-document.getElementById('history').innerHTML=transactions.slice().reverse().map(t=>
-'<div class="item"><span>'+t.category+'<br><small>'+t.date+'</small></span><b class="'+(t.type==='income'?'green':'red')+'">'+(t.type==='income'?'+':'−')+money(t.amount)+'</b></div>'
-).join('')||'Операций пока нет';
+function monthOperations(){
+ return data.operations.filter(x=>x.date && x.date.slice(0,7)===currentMonth());
 }
-render();
-</<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js');
+function totals(){
+ const ops=monthOperations();
+ const income=ops.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0);
+ const expense=ops.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
+ return {income,expense,balance:income-expense};
+}
+function renderItem(x,withDelete){
+ const div=document.createElement('div');
+ div.className='item';
+ const left=document.createElement('div');
+ const name=document.createElement('strong');
+ name.textContent=x.category;
+ const detail=document.createElement('small');
+ detail.textContent=x.date+(x.note?' · '+x.note:'');
+ left.append(name,detail);
+ const right=document.createElement('div');
+ right.style.textAlign='right';
+ const amount=document.createElement('strong');
+ amount.className=x.type==='income'?'income':'expense';
+ amount.textContent=(x.type==='income'?'+':'−')+money(x.amount);
+ right.append(amount);
+ if(withDelete){
+  const del=document.createElement('button');
+  del.className='delete';
+  del.textContent='Удалить';
+  del.type='button';
+  del.addEventListener('click',()=>{
+   if(confirm('Удалить эту операцию?')){
+    data.operations=data.operations.filter(y=>y.id!==x.id);
+    save();render();
+   }
   });
+  right.append(del);
+ }
+ div.append(left,right);
+ return div;
 }
-</script></body>
+function render(){
+ const t=totals();
+ document.getElementById('totalIncome').textContent=money(t.income);
+ document.getElementById('totalExpense').textContent=money(t.expense);
+ document.getElementById('balance').textContent=money(t.balance);
+ const savings=monthOperations().filter(x=>x.category==='Накопления' && x.type==='expense').reduce((s,x)=>s+x.amount,0);
+ document.getElementById('savings').textContent=money(savings);
+ const recent=document.getElementById('recent');
+ const history=document.getElementById('history');
+ recent.replaceChildren();history.replaceChildren();
+ const sorted=[...monthOperations()].sort((a,b)=>b.date.localeCompare(a.date));
+ if(!sorted.length){
+  recent.innerHTML='<div class="empty">Пока нет операций</div>';
+  history.innerHTML='<div class="empty">Добавьте первую операцию</div>';
+ }else{
+  sorted.slice(0,5).forEach(x=>recent.append(renderItem(x,false)));
+  sorted.forEach(x=>history.append(renderItem(x,true)));
+ }
+ document.getElementById('incomePlan').value=data.incomePlan;
+ renderLimits();
+}
+function renderLimits(){
+ const box=document.getElementById('limits');
+ box.replaceChildren();
+ categories.forEach(cat=>{
+  const wrap=document.createElement('div');
+  wrap.style.marginBottom='14px';
+  const label=document.createElement('label');
+  label.className='label';
+  label.textContent=cat+' — лимит, ₽';
+  const input=document.createElement('input');
+  input.type='number';input.min='0';input.step='0.01';
+  input.dataset.category=cat;
+  input.value=data.limits[cat]||0;
+  wrap.append(label,input);
+  const spent=monthOperations().filter(x=>x.type==='expense' && x.category===cat).reduce((s,x)=>s+x.amount,0);
+  const bar=document.createElement('div');bar.className='bar';
+  const fill=document.createElement('span');
+  const limit=Number(data.limits[cat]||0);
+  fill.style.width=(limit>0?Math.min(100,spent/limit*100):0)+'%';
+  bar.append(fill);
+  const info=document.createElement('small');
+  info.style.color='#aab5c9';
+  info.textContent='Потрачено: '+money(spent)+' из '+money(limit);
+  wrap.append(bar,info);
+  box.append(wrap);
+ });
+}
+document.querySelectorAll('nav button').forEach(button=>{
+ button.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  button.classList.add('active');
+  document.getElementById(button.dataset.tab).classList.add('active');
+ });
+});
+document.getElementById('date').value=new Date().toISOString().slice(0,10);
+document.getElementById('operationForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const amount=Number(document.getElementById('amount').value);
+ const date=document.getElementById('date').value;
+ if(!Number.isFinite(amount)||amount<=0||!date){
+  alert('Введите корректную сумму и дату');return;
+ }
+ data.operations.push({
+  id:Date.now().toString()+Math.random().toString(16).slice(2),
+  type:document.getElementById('type').value,
+  amount,
+  category:document.getElementById('category').value,
+  date,
+  note:document.getElementById('note').value.trim()
+ });
+ save();
+ e.target.reset();
+ document.getElementById('date').value=new Date().toISOString().slice(0,10);
+ render();
+ alert('Операция сохранена');
+});
+document.getElementById('saveIncome').addEventListener('click',()=>{
+ const n=Number(document.getElementById('incomePlan').value);
+ if(!Number.isFinite(n)||n<0){alert('Проверьте сумму дохода');return;}
+ data.incomePlan=n;save();alert('Доход сохранён');
+});
+document.getElementById('saveLimits').addEventListener('click',()=>{
+ document.querySelectorAll('#limits input').forEach(input=>{
+  const n=Number(input.value);
+  if(Number.isFinite(n)&&n>=0)data.limits[input.dataset.category]=n;
+ });
+ save();render();alert('Лимиты сохранены');
+});
+save();
+render();
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./service-worker.js').catch(console.error);
+ });
+}
+</script>
+</body>
 </html>
