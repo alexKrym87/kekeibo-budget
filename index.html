@@ -8,54 +8,64 @@
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#101c35">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kakeibo">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101c35;color:#f5f5f5;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
-header{padding:25px 20px 15px}
-h1{color:#e5bd70;margin:0;font-size:26px}
+body{margin:0;background:#101c35;color:#f5f5f5;font-family:-apple-system,Arial,sans-serif}
+header{padding:22px 18px 12px}
+h1{color:#e5bd70;margin:0;font-size:25px}
 header p{color:#aab5c9;margin:6px 0}
-nav{display:flex;gap:6px;padding:10px;background:#172641;position:sticky;top:0;z-index:5}
-nav button{flex:1;background:#243654;color:#dce4f1;border:0;border-radius:10px;padding:13px 4px;font-size:13px}
+main{padding:14px;max-width:650px;margin:auto}
+.month{padding:0 16px 14px}
+.month label{display:block;color:#aab5c9;font-size:13px;margin-bottom:7px}
+input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #40516d;background:#101c35;color:white;font-size:16px}
+nav{display:flex;gap:5px;padding:9px;background:#172641;position:sticky;top:0;z-index:5}
+nav button{flex:1;background:#243654;color:white;border:0;border-radius:9px;padding:12px 3px;font-size:12px}
 nav button.active{background:#d6ad61;color:#17233a;font-weight:bold}
-main{padding:16px;max-width:650px;margin:auto}
 .panel{display:none}
 .panel.active{display:block}
-.card{background:#1b2b47;border:1px solid #30415e;border-radius:16px;padding:17px;margin-bottom:14px}
-.card h2{font-size:17px;margin:0 0 14px;color:#e5bd70}
+.card{background:#1b2b47;border:1px solid #30415e;border-radius:15px;padding:16px;margin-bottom:13px}
+.card h2{font-size:17px;color:#e5bd70;margin:0 0 14px}
 .label{display:block;color:#aab5c9;font-size:13px;margin:12px 0 6px}
-input,select{width:100%;padding:13px;border-radius:9px;border:1px solid #40516d;background:#101c35;color:white;font-size:16px}
-button.primary{width:100%;padding:14px;border:0;border-radius:10px;background:#d6ad61;color:#17233a;font-weight:bold;font-size:16px;margin-top:16px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#243654;border-radius:12px;padding:14px}
-.stat small{display:block;color:#aab5c9;margin-bottom:8px}
-.stat strong{font-size:20px;color:#e5bd70;overflow-wrap:anywhere}
-.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #30415e}
+button.primary{width:100%;padding:14px;border:0;border-radius:10px;background:#d6ad61;color:#17233a;font-weight:bold;font-size:15px;margin-top:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:#243654;border-radius:11px;padding:13px}
+.stat small{display:block;color:#aab5c9;margin-bottom:7px}
+.stat strong{font-size:19px;color:#e5bd70;overflow-wrap:anywhere}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid #30415e}
 .item:last-child{border:0}
 .item small{display:block;color:#aab5c9;margin-top:4px}
 .income{color:#71d5a0}
 .expense{color:#ff8585}
 .delete{background:#573b46;color:white;border:0;border-radius:7px;padding:8px}
-.bar{height:8px;background:#34445f;border-radius:8px;margin-top:8px;overflow:hidden}
+.empty{text-align:center;color:#aab5c9;padding:18px}
+.bar{height:8px;background:#34445f;border-radius:8px;margin:8px 0;overflow:hidden}
 .bar span{display:block;height:100%;background:#d6ad61}
-.empty{color:#aab5c9;text-align:center;padding:20px}
+.month-title{color:#e5bd70;font-weight:bold;margin:20px 0 5px}
 footer{text-align:center;color:#71809a;padding:20px;font-size:12px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>KAKEIBO BUDGET</h1>
 <p>Личный финансовый контроль</p>
 </header>
 
+<div class="month">
+<label for="monthPicker">Выбранный месяц</label>
+<input type="month" id="monthPicker">
+</div>
+
 <nav>
 <button class="active" data-tab="overview">Обзор</button>
 <button data-tab="operations">Операции</button>
-<button data-tab="budget">Бюджет</button>
+<button data-tab="budget">План</button>
+<button data-tab="history">История</button>
 </nav>
 
 <main>
+
 <section class="panel active" id="overview">
 <div class="card">
 <h2>Финансы за месяц</h2>
@@ -65,6 +75,10 @@ footer{text-align:center;color:#71809a;padding:20px;font-size:12px}
 <div class="stat"><small>Остаток</small><strong id="balance">0 ₽</strong></div>
 <div class="stat"><small>Накопления</small><strong id="savings">0 ₽</strong></div>
 </div>
+</div>
+<div class="card">
+<h2>План и факт</h2>
+<div id="planSummary"></div>
 </div>
 <div class="card">
 <h2>Последние операции</h2>
@@ -81,10 +95,8 @@ footer{text-align:center;color:#71809a;padding:20px;font-size:12px}
 <option value="expense">Расход</option>
 <option value="income">Доход</option>
 </select>
-
 <label class="label">Сумма, ₽</label>
-<input id="amount" type="number" min="1" step="0.01" placeholder="Например, 1500" required>
-
+<input id="amount" type="number" min="0.01" step="0.01" required placeholder="Например, 1500">
 <label class="label">Категория</label>
 <select id="category">
 <option>Продукты</option>
@@ -93,203 +105,345 @@ footer{text-align:center;color:#71809a;padding:20px;font-size:12px}
 <option>Транспорт</option>
 <option>Здоровье</option>
 <option>Тренировки</option>
-<option>Одежда</option>
+<option>Одежда и покупки</option>
 <option>Развлечения</option>
-<option>Кредиты</option>
+<option>Кредит</option>
 <option>Накопления</option>
+<option>Резерв</option>
 <option>Зарплата</option>
 <option>Дополнительный доход</option>
 <option>Другое</option>
 </select>
-
-<label class="label">Дата</label>
+<label class="label">Дата операции</label>
 <input id="date" type="date" required>
-
 <label class="label">Комментарий</label>
 <input id="note" type="text" placeholder="Необязательно">
-
 <button class="primary" type="submit">Сохранить операцию</button>
 </form>
-</div>
-<div class="card">
-<h2>История операций</h2>
-<div id="history"></div>
 </div>
 </section>
 
 <section class="panel" id="budget">
 <div class="card">
-<h2>Месячный бюджет</h2>
+<h2>План на выбранный месяц</h2>
 <label class="label">Планируемый доход, ₽</label>
 <input id="incomePlan" type="number" min="0" step="0.01">
-<button class="primary" id="saveIncome" type="button">Сохранить доход</button>
+<p style="color:#aab5c9;font-size:12px">Укажите ожидаемый доход, включая обе выплаты.</p>
+<div id="limits"></div>
+<button class="primary" id="savePlan" type="button">Сохранить план месяца</button>
 </div>
 <div class="card">
-<h2>Лимиты расходов по категориям</h2>
-<div id="limits"></div>
-<button class="primary" id="saveLimits" type="button">Сохранить лимиты</button>
+<h2>График выплат</h2>
+<p style="color:#aab5c9;font-size:13px">Плановые поступления можно учитывать в общем доходе месяца.</p>
+<label class="label">Выплата 12-го числа, ₽</label>
+<input id="pay12" type="number" min="0" step="0.01">
+<label class="label">Выплата 27-го числа, ₽</label>
+<input id="pay27" type="number" min="0" step="0.01">
+<button class="primary" id="savePayments" type="button">Сохранить выплаты</button>
 </div>
 </section>
-</main>
 
-<footer>Ваши финансовые данные хранятся на этом устройстве.</footer>
+<section class="panel" id="history">
+<div class="card">
+<h2>История всех операций</h2>
+<div id="historyList"></div>
+</div>
+</section>
+
+</main>
+<footer>Данные хранятся локально на устройстве.</footer>
 
 <script>
-const KEY='kakeibo_budget_v2';
-const categories=['Продукты','Жильё','Коммунальные услуги','Транспорт','Здоровье','Тренировки','Одежда','Развлечения','Кредиты','Накопления','Другое'];
-const defaults={incomePlan:90000,limits:{'Продукты':18000,'Жильё':17000,'Коммунальные услуги':6000,'Транспорт':1000,'Тренировки':10000,'Кредиты':9639.89,'Накопления':18000}};
-let data;
-try{
- data=JSON.parse(localStorage.getItem(KEY));
-}catch(e){data=null}
-if(!data || !Array.isArray(data.operations)){
- data={operations:[],incomePlan:defaults.incomePlan,limits:{...defaults.limits}};
+const KEY='kakeibo_budget_v3';
+const OLD_KEY='kakeibo_budget_v2';
+
+const categories=[
+'Продукты','Жильё','Коммунальные услуги','Транспорт',
+'Здоровье','Тренировки','Одежда и покупки','Развлечения',
+'Кредит','Накопления','Резерв','Другое'
+];
+
+const defaults={
+incomePlan:90000,
+pay12:70000,
+pay27:20000,
+limits:{
+'Жильё':17000,
+'Кредит':9700,
+'Коммунальные услуги':6000,
+'Тренировки':10000,
+'Продукты':18000,
+'Накопления':18000,
+'Транспорт':1000,
+'Одежда и покупки':5000,
+'Развлечения':2500,
+'Резерв':2800
 }
-function save(){
- localStorage.setItem(KEY,JSON.stringify(data));
+};
+
+function localMonth(){
+const d=new Date();
+return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 }
+
 function money(n){
- return Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
+return Number(n||0).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽';
 }
-function currentMonth(){
- return new Date().toISOString().slice(0,7);
+
+let selectedMonth=localMonth();
+let data;
+
+try{
+data=JSON.parse(localStorage.getItem(KEY));
+}catch(e){data=null}
+
+if(!data || !Array.isArray(data.operations)){
+let old=null;
+try{old=JSON.parse(localStorage.getItem(OLD_KEY));}catch(e){}
+data={
+operations:old && Array.isArray(old.operations)?old.operations:[],
+plans:{}
+};
+const oldPlan={
+incomePlan:old?.incomePlan ?? defaults.incomePlan,
+pay12:defaults.pay12,
+pay27:defaults.pay27,
+limits:old?.limits ?? {...defaults.limits}
+};
+data.plans[selectedMonth]=oldPlan;
 }
-function monthOperations(){
- return data.operations.filter(x=>x.date && x.date.slice(0,7)===currentMonth());
+
+if(!data.plans)data.plans={};
+
+function getPlan(month){
+if(!data.plans[month]){
+data.plans[month]=JSON.parse(JSON.stringify(defaults));
 }
-function totals(){
- const ops=monthOperations();
- const income=ops.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0);
- const expense=ops.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
- return {income,expense,balance:income-expense};
+return data.plans[month];
 }
-function renderItem(x,withDelete){
- const div=document.createElement('div');
- div.className='item';
- const left=document.createElement('div');
- const name=document.createElement('strong');
- name.textContent=x.category;
- const detail=document.createElement('small');
- detail.textContent=x.date+(x.note?' · '+x.note:'');
- left.append(name,detail);
- const right=document.createElement('div');
- right.style.textAlign='right';
- const amount=document.createElement('strong');
- amount.className=x.type==='income'?'income':'expense';
- amount.textContent=(x.type==='income'?'+':'−')+money(x.amount);
- right.append(amount);
- if(withDelete){
-  const del=document.createElement('button');
-  del.className='delete';
-  del.textContent='Удалить';
-  del.type='button';
-  del.addEventListener('click',()=>{
-   if(confirm('Удалить эту операцию?')){
-    data.operations=data.operations.filter(y=>y.id!==x.id);
-    save();render();
-   }
-  });
-  right.append(del);
- }
- div.append(left,right);
- return div;
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(data));
 }
-function render(){
- const t=totals();
- document.getElementById('totalIncome').textContent=money(t.income);
- document.getElementById('totalExpense').textContent=money(t.expense);
- document.getElementById('balance').textContent=money(t.balance);
- const savings=monthOperations().filter(x=>x.category==='Накопления' && x.type==='expense').reduce((s,x)=>s+x.amount,0);
- document.getElementById('savings').textContent=money(savings);
- const recent=document.getElementById('recent');
- const history=document.getElementById('history');
- recent.replaceChildren();history.replaceChildren();
- const sorted=[...monthOperations()].sort((a,b)=>b.date.localeCompare(a.date));
- if(!sorted.length){
-  recent.innerHTML='<div class="empty">Пока нет операций</div>';
-  history.innerHTML='<div class="empty">Добавьте первую операцию</div>';
- }else{
-  sorted.slice(0,5).forEach(x=>recent.append(renderItem(x,false)));
-  sorted.forEach(x=>history.append(renderItem(x,true)));
- }
- document.getElementById('incomePlan').value=data.incomePlan;
- renderLimits();
+
+function monthOperations(month=selectedMonth){
+return data.operations.filter(x=>x.date && x.date.slice(0,7)===month);
 }
+
+function totals(month=selectedMonth){
+const ops=monthOperations(month);
+const income=ops.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0);
+const expense=ops.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
+return {income,expense,balance:income-expense};
+}
+
+function makeItem(x,allowDelete){
+const div=document.createElement('div');
+div.className='item';
+const left=document.createElement('div');
+const name=document.createElement('strong');
+name.textContent=x.category;
+const detail=document.createElement('small');
+detail.textContent=x.date+(x.note?' · '+x.note:'');
+left.append(name,detail);
+const right=document.createElement('div');
+right.style.textAlign='right';
+const amount=document.createElement('strong');
+amount.className=x.type==='income'?'income':'expense';
+amount.textContent=(x.type==='income'?'+':'−')+money(x.amount);
+right.append(amount);
+if(allowDelete){
+const del=document.createElement('button');
+del.className='delete';
+del.textContent='Удалить';
+del.type='button';
+del.addEventListener('click',()=>{
+if(confirm('Удалить эту операцию?')){
+data.operations=data.operations.filter(y=>y.id!==x.id);
+save();render();
+}
+});
+right.append(del);
+}
+div.append(left,right);
+return div;
+}
+
 function renderLimits(){
- const box=document.getElementById('limits');
- box.replaceChildren();
- categories.forEach(cat=>{
-  const wrap=document.createElement('div');
-  wrap.style.marginBottom='14px';
-  const label=document.createElement('label');
-  label.className='label';
-  label.textContent=cat+' — лимит, ₽';
-  const input=document.createElement('input');
-  input.type='number';input.min='0';input.step='0.01';
-  input.dataset.category=cat;
-  input.value=data.limits[cat]||0;
-  wrap.append(label,input);
-  const spent=monthOperations().filter(x=>x.type==='expense' && x.category===cat).reduce((s,x)=>s+x.amount,0);
-  const bar=document.createElement('div');bar.className='bar';
-  const fill=document.createElement('span');
-  const limit=Number(data.limits[cat]||0);
-  fill.style.width=(limit>0?Math.min(100,spent/limit*100):0)+'%';
-  bar.append(fill);
-  const info=document.createElement('small');
-  info.style.color='#aab5c9';
-  info.textContent='Потрачено: '+money(spent)+' из '+money(limit);
-  wrap.append(bar,info);
-  box.append(wrap);
- });
+const plan=getPlan(selectedMonth);
+const box=document.getElementById('limits');
+box.replaceChildren();
+categories.forEach(cat=>{
+const wrap=document.createElement('div');
+const label=document.createElement('label');
+label.className='label';
+label.textContent=cat+' — лимит, ₽';
+const input=document.createElement('input');
+input.type='number';
+input.min='0';
+input.step='0.01';
+input.dataset.category=cat;
+input.value=plan.limits[cat]||0;
+wrap.append(label,input);
+box.append(wrap);
+});
 }
+
+function render(){
+const plan=getPlan(selectedMonth);
+const t=totals();
+document.getElementById('totalIncome').textContent=money(t.income);
+document.getElementById('totalExpense').textContent=money(t.expense);
+document.getElementById('balance').textContent=money(t.income-t.expense);
+
+const savings=monthOperations().filter(x=>
+x.category==='Накопления' && x.type==='expense'
+).reduce((s,x)=>s+x.amount,0);
+document.getElementById('savings').textContent=money(savings);
+
+document.getElementById('incomePlan').value=plan.incomePlan;
+document.getElementById('pay12').value=plan.pay12;
+document.getElementById('pay27').value=plan.pay27;
+
+const recent=document.getElementById('recent');
+recent.replaceChildren();
+const sorted=[...monthOperations()].sort((a,b)=>b.date.localeCompare(a.date));
+if(!sorted.length){
+recent.innerHTML='<div class="empty">Операций за этот месяц пока нет</div>';
+}else{
+sorted.slice(0,5).forEach(x=>recent.append(makeItem(x,false)));
+}
+
+const summary=document.getElementById('planSummary');
+summary.replaceChildren();
+const actualExpenses=t.expense;
+const planExpenses=Object.entries(plan.limits)
+.reduce((s,[cat,value])=>s+(Number(value)||0),0);
+const lines=[
+['Планируемый доход',money(plan.incomePlan)],
+['Фактический доход',money(t.income)],
+['План расходов и накоплений',money(planExpenses)],
+['Фактические расходы',money(actualExpenses)]
+];
+lines.forEach(([label,value])=>{
+const row=document.createElement('div');
+row.className='item';
+const a=document.createElement('span');a.textContent=label;
+const b=document.createElement('strong');b.textContent=value;
+row.append(a,b);summary.append(row);
+});
+
+renderLimits();
+renderHistory();
+}
+
+function renderHistory(){
+const box=document.getElementById('historyList');
+box.replaceChildren();
+const sorted=[...data.operations].sort((a,b)=>b.date.localeCompare(a.date));
+if(!sorted.length){
+box.innerHTML='<div class="empty">История пока пуста</div>';
+return;
+}
+let lastMonth='';
+sorted.forEach(x=>{
+const month=x.date.slice(0,7);
+if(month!==lastMonth){
+const heading=document.createElement('div');
+heading.className='month-title';
+heading.textContent=month;
+box.append(heading);
+lastMonth=month;
+}
+box.append(makeItem(x,true));
+});
+}
+
 document.querySelectorAll('nav button').forEach(button=>{
- button.addEventListener('click',()=>{
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
-  button.classList.add('active');
-  document.getElementById(button.dataset.tab).classList.add('active');
- });
+button.addEventListener('click',()=>{
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+button.classList.add('active');
+document.getElementById(button.dataset.tab).classList.add('active');
 });
+});
+
+document.getElementById('monthPicker').value=selectedMonth;
+document.getElementById('monthPicker').addEventListener('change',e=>{
+if(!e.target.value)return;
+selectedMonth=e.target.value;
+const date=document.getElementById('date');
+if(!date.value || date.value.slice(0,7)!==selectedMonth){
+date.value=selectedMonth+'-01';
+}
+render();
+});
+
 document.getElementById('date').value=new Date().toISOString().slice(0,10);
+
 document.getElementById('operationForm').addEventListener('submit',e=>{
- e.preventDefault();
- const amount=Number(document.getElementById('amount').value);
- const date=document.getElementById('date').value;
- if(!Number.isFinite(amount)||amount<=0||!date){
-  alert('Введите корректную сумму и дату');return;
- }
- data.operations.push({
-  id:Date.now().toString()+Math.random().toString(16).slice(2),
-  type:document.getElementById('type').value,
-  amount,
-  category:document.getElementById('category').value,
-  date,
-  note:document.getElementById('note').value.trim()
- });
- save();
- e.target.reset();
- document.getElementById('date').value=new Date().toISOString().slice(0,10);
- render();
- alert('Операция сохранена');
+e.preventDefault();
+const amount=Number(document.getElementById('amount').value);
+const date=document.getElementById('date').value;
+if(!Number.isFinite(amount)||amount<=0||!date){
+alert('Введите корректную сумму и дату');return;
+}
+data.operations.push({
+id:Date.now().toString()+Math.random().toString(16).slice(2),
+type:document.getElementById('type').value,
+amount,
+category:document.getElementById('category').value,
+date,
+note:document.getElementById('note').value.trim()
 });
-document.getElementById('saveIncome').addEventListener('click',()=>{
- const n=Number(document.getElementById('incomePlan').value);
- if(!Number.isFinite(n)||n<0){alert('Проверьте сумму дохода');return;}
- data.incomePlan=n;save();alert('Доход сохранён');
+save();
+e.target.reset();
+document.getElementById('date').value=selectedMonth+'-01';
+render();
+alert('Операция сохранена');
 });
-document.getElementById('saveLimits').addEventListener('click',()=>{
- document.querySelectorAll('#limits input').forEach(input=>{
-  const n=Number(input.value);
-  if(Number.isFinite(n)&&n>=0)data.limits[input.dataset.category]=n;
- });
- save();render();alert('Лимиты сохранены');
+
+document.getElementById('savePlan').addEventListener('click',()=>{
+const plan=getPlan(selectedMonth);
+const income=Number(document.getElementById('incomePlan').value);
+if(!Number.isFinite(income)||income<0){
+alert('Проверьте сумму дохода');return;
+}
+plan.incomePlan=income;
+document.querySelectorAll('#limits input').forEach(input=>{
+const n=Number(input.value);
+if(Number.isFinite(n)&&n>=0){
+plan.limits[input.dataset.category]=n;
+}
 });
 save();
 render();
+alert('План на '+selectedMonth+' сохранён');
+});
+
+document.getElementById('savePayments').addEventListener('click',()=>{
+const plan=getPlan(selectedMonth);
+const a=Number(document.getElementById('pay12').value);
+const b=Number(document.getElementById('pay27').value);
+if(!Number.isFinite(a)||a<0||!Number.isFinite(b)||b<0){
+alert('Проверьте суммы выплат');return;
+}
+plan.pay12=a;
+plan.pay27=b;
+plan.incomePlan=a+b;
+document.getElementById('incomePlan').value=a+b;
+save();
+render();
+alert('График выплат сохранён');
+});
+
+save();
+render();
+
 if('serviceWorker' in navigator){
- window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./service-worker.js').catch(console.error);
- });
+window.addEventListener('load',()=>{
+navigator.serviceWorker.register('./service-worker.js').catch(console.error);
+});
 }
 </script>
 </body>
